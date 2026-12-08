@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
-    name: Publish to npm
+  stage:
+    name: Stage on npm
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: npm
@@ -55,7 +55,7 @@ jobs:
             NPM_TAG=latest
           fi
           echo "NPM_TAG=$NPM_TAG" >> "$GITHUB_ENV"
-          echo "Publishing $EXPECTED_TAG with npm dist-tag '$NPM_TAG'."
+          echo "Staging $EXPECTED_TAG with npm dist-tag '$NPM_TAG'."
 
       - name: Install dependencies
         run: npm ci
@@ -66,5 +66,5 @@ jobs:
       - name: Test
         run: npm test
 
-      - name: Publish
-        run: npm publish --tag "$NPM_TAG"
+      - name: Stage publish
+        run: npm stage publish --tag "$NPM_TAG"
