@@ -64,6 +64,11 @@ export class Tree extends Algorithm {
             currentNode.fifo.add(rule);
         }
     }
+    /** First graph wins; the wildcard is only a fallback. **/
+    private graphOrWildcard(node: RouteNode, url: string, method?: string, isWs?: boolean): RouteNode {
+        if (node.fifo.rules.some(rule => rule.test(url, method, isWs))) return node;
+        return node.wildcard ?? node;
+    }
     /**
      * Navigate to a route node.
      * @param request - The request to navigate to.
@@ -71,6 +76,7 @@ export class Tree extends Algorithm {
      */
     private navigate(url: string, method?: string, isWs?: boolean): RouteNode | null {
         const segments = this.splitPath(url);
+        if (segments.length === 0) return this.graphOrWildcard(this.root, url, method, isWs);
         let currentNode = this.root;
 
         for (const segment of segments) {
