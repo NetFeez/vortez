@@ -1,19 +1,7 @@
 {
-  "compilerOptions": {
-    "target": "ES2022",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "declaration": true,
-    "esModuleInterop": true,
-    "sourceMap": true,
-    "strict": true,
-    "strictNullChecks": true,
-    "rootDir": "src",
-    "outDir": "build",
-    "types": [ "node" ]
-  },
-  "include": [ "src/**/*" ],
+  "files": [],
   "references": [
-    { "path": "tsconfig.tests.json" }
+    { "path": "tsconfig.build.json" },
+    { "path": "tsconfig.test.json" }
   ]
 }

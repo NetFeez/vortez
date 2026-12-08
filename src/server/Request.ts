@@ -7,9 +7,12 @@
 import URI from 'node:url';
 import HTTP from 'node:http';
 
-import _BodyParser from './BodyParser.js';
+import _RequestBody from './body/RequestBody.js';
+import _BodyError from './body/BodyErrors.js';
 
-export { BodyParser } from './BodyParser.js';
+export { RequestBody } from './body/RequestBody.js';
+export { BodyError } from './body/BodyErrors.js';
+export type { BodyState, BodyStorageMode, MultipartBody, MultipartFile } from './body/BodyState.js';
 
 export class Request {
 	/** Contains the request headers. */
@@ -27,8 +30,8 @@ export class Request {
 	/** Contains the request method. */
 	public method: Request.Method;
 
-	/** Contains the request body parser. */
-	private parser: Request.BodyParser;
+	/** Contains the request body manager. */
+	private vBody: Request.RequestBody;
 
 	/** Contains the request URL. */
 	public url: string;
@@ -52,10 +55,14 @@ export class Request {
 		this.searchParams = this.extractSearchParams(httpRequest.url || '/');
         this.headers = { ...httpRequest.headers };
 		this.cookies = this.extractCookies(httpRequest);
-		this.parser = new Request.BodyParser(this.headers, this.httpRequest);
+		this.vBody = new Request.RequestBody(this.httpRequest, this.headers);
 	}
 
-	public get body(): Promise<Request.BodyParser.Body> { return this.parser.parse(); }
+	/**
+	 * Gets the request body manager.
+	 * The returned object is awaitable for backward compatibility and resolves to the parsed body.
+	 */
+	public get body(): Request.RequestBody { return this.vBody; }
 
 	/**
 	 * Extracts cookies from the HTTP request headers.
@@ -132,22 +139,33 @@ export class Request {
 }
 
 export namespace Request {
-	export import BodyParser = _BodyParser;
+	export import RequestBody = _RequestBody;
+	export import BodyError = _BodyError;
 
 	export interface Options {
+		/** Whether `X-Forwarded-For` may provide the client IP. */
 		allowForwardedIP?: boolean;
 	}
-    export interface Document {
-        [name: string]: string | undefined;
-    }
-    export interface RuleParams extends Document {
+	/** Generic string map used by request-derived collections. */
+	export interface Document {
+		/** Map entry, or `undefined` when the key is absent. */
+		[name: string]: string | undefined;
+	}
+	/** Parameters captured from a routed URL rule. */
+	export interface RuleParams extends Document {
+		/** Remaining path captured by a wildcard rule. */
 		$surplus?: string;
 	}
+	/** HTTP request headers. */
 	export interface Headers extends HTTP.IncomingHttpHeaders {}
+	/** Parsed request cookies. */
 	export interface Cookies extends Document {};
+	/** Parsed query string parameters. */
 	export interface SearchParams extends Document {};
 
+	/** Methods recognized by the router. */
 	export type KnownMethod = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH' | 'HEAD' | 'OPTIONS' | 'ALL';
+	/** Normalized request method, allowing custom verbs. */
 	export type Method = KnownMethod | (string & {});
 }
 

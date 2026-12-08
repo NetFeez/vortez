@@ -1,3 +1,9 @@
+/**
+ * @author NetFeez <netfeez.dev@gmail.com>
+ * @description Provides the assertion operations used by `TestContext`.
+ * @license Apache-2.0
+ */
+
 import { Utils } from './Utils.js';
 
 export class Assertion<T> {

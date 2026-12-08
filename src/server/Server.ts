@@ -19,12 +19,15 @@ import _Router from "./router/Router.js";
 import _Middleware from "./router/middleware/Middleware.js";
 import _ServerError from "./ServerError.js";
 import _TrackerError from './router/TrackerError.js';
+import _BodyError from './body/BodyErrors.js';
 import { Gate } from './router/Gate.js';
 
 export { LoggerManager } from './LoggerManager.js';
 export { ServerDebug } from './ServerDebug.js';
 export { Config } from './config/Config.js';
 export { Request } from "./Request.js";
+export { RequestBody } from "./body/RequestBody.js";
+export { BodyError } from "./body/BodyErrors.js";
 export { Response } from "./Response.js";
 export { Websocket as WebSocket } from "./websocket/ws.js";
 export { Router } from "./router/Router.js";
@@ -217,6 +220,7 @@ export namespace Server {
 	export import ServerDebug = _ServerDebug;
 	export import ServerError = _ServerError;
 	export import TrackerError = _TrackerError;
+	export import BodyError = _BodyError;
 
 	export interface Certificates {
 		cert: Buffer | string,

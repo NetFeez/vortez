@@ -219,15 +219,87 @@ server.router.addFile('/docs/*', 'public/docs/index.html');
 The `request` object contains information about the incoming HTTP request:
 
 ```js
-server.router.addAction('GET', '/api/$action/$id', (request, response) => {
+server.router.addAction('POST', '/api/users/$id', async (request, response) => {
   console.log(request.method);        // 'GET', 'POST', etc.
   console.log(request.url);           // Full URL
-  console.log(request.ruleParams);    // { action: '...', id: '...' }
-  console.log(request.searchParams);  // Query parameters object (Record<string, string | undefined>)
+  console.log(request.ruleParams);    // { id: '...' }
+  console.log(request.searchParams);  // Query parameters object
   console.log(request.headers);       // HTTP headers
-  // For body, use: const body = await request.post;
+  console.log(request.cookies);       // Parsed cookies
+
+  const body = await request.body.json(); // parsed JSON
+  response.sendJson({ ok: true, id: request.ruleParams.id, body });
 });
-```. All methods are **async** and must be awaited:
+```
+
+### Request Body
+
+`request.body` is a `RequestBody` manager (and is awaitable for legacy compatibility).
+
+```js
+// Legacy-compatible
+const parsed = await request.body; // same as request.body.parse()
+console.log(parsed.content);
+
+// Recommended explicit API
+const json = await request.body
+  .max(1024 * 1024)
+  .mime('application/json')
+  .json();
+
+const form = await request.body.form();
+const text = await request.body.text();
+const raw = await request.body.get(); // Buffer
+```
+
+Storage/large payloads:
+
+```js
+// Store on disk (or auto-spill for large bodies)
+const filePath = await request.body
+  .max(100 * 1024 * 1024)
+  .storage('auto')
+  .tmp();
+
+await request.body.save('./uploads/upload.bin'); // does not overwrite by default
+```
+
+Multipart uploads (files streamed to temp files):
+
+```js
+const form = await request.body
+  .max(50 * 1024 * 1024)
+  .multipart({ maxFiles: 10, maxFileSize: 10 * 1024 * 1024, maxFieldSize: 64 * 1024 })
+  .form();
+
+const avatar = form.files.avatar?.[0];
+if (avatar) {
+  console.log(avatar.name, avatar.size, avatar.mimeType, avatar.path);
+}
+
+// Repeated fields/files are grouped and preserve every entry.
+const values = form.content.tags; // string[] | undefined
+```
+
+Raw stream processing:
+
+```js
+const digest = await request.body.process(async (stream, ctx) => {
+  // consume stream manually (hash, pipe, transform, etc.)
+  return { mime: ctx.mimeType, signalAborted: ctx.signal.aborted };
+});
+```
+
+> Notes:
+> - Configure limits/MIME/storage before the body is consumed.
+> - `save()` does not overwrite existing files by default.
+> - `tmp()` returns a Vortez-owned temporary file; `save()` returns an application-owned file that `cleanup()` never removes. Calling `tmp()` after `save()` creates a temporary copy and keeps the saved file intact.
+> - Invalid configuration values throw `RangeError`/`TypeError`; body lifecycle failures use typed `BodyError.*`.
+> - Vortez cleans up owned temporary body files after the request lifecycle.
+
+### Response Object
+
+The `response` object provides methods to send data back to the client. All methods are **async**:
 
 ```js
 // Send JSON
@@ -245,12 +317,6 @@ await response.sendJson({ id: 123 }, {
   headers: {
     'X-Test': 'TestHeader'
   }
-});
-
-// The same options shape is supported by send, sendJson, sendFile and sendTemplate
-```
-
-> **Breaking Change in 5.0.0**: All response methods are now async. Update your route handlers to use `await` when calling response methods.
 });
 
 // The same options shape is supported by send, sendJson, sendFile and sendTemplate
@@ -355,13 +421,13 @@ server.router.addAction('GET', '/api/users/$id', (req, res) => {
 });
 
 server.router.addAction('POST', '/api/users', async (req, res) => {
-  const user = await req.post;
+  const user = await req.body.json();
   res.sendJson({ id: 123, ...user }, { status: 201 });
 });
 
 server.router.addAction('PUT', '/api/users/$id', async (req, res) => {
   const id = req.ruleParams.id;
-  const body = await req.post;
+  const body = await req.body.json();
   res.sendJson({ id, ...body });
 });
 
@@ -464,7 +530,7 @@ server.router.addAction('GET', '/api/search', (request, response) => {
 
 // POST with body
 server.router.addAction('POST', '/api/data', async (request, response) => {
-  const body = await request.post;
+  const body = await request.body.json();
   response.sendJson({ received: body }, { status: 201 });
 });
 
@@ -667,7 +733,7 @@ apiRouter.addAction('GET', '/health', (request, response, state) => {
 });
 
 apiRouter.addAction('POST', '/echo', async (request, response) => {
-  const body = await request.post;
+  const body = await request.body.json();
   response.sendJson({ received: body }, { status: 201 });
 });
 

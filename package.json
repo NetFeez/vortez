@@ -1,9 +1,9 @@
 {
   "name": "vortez",
-  "version": "6.0.0-dev.29",
+  "version": "6.0.0-dev.30",
   "description": "a module for web server creation",
   "type": "module",
-  "main": "build/Vortez.js",
+  "main": "dist/Vortez.js",
   "scripts": {
     "build": "bash scripts/build.sh",
     "test": "bash scripts/test.sh",
@@ -22,7 +22,7 @@
     "url": "git+https://github.com/NetFeez/vortez.git"
   },
   "files": [
-    "build/",
+    "dist/",
     "examples/",
     "global/",
     "docs/",
@@ -47,7 +47,7 @@
   },
   "dependencies": {
     "@netfeez/common": "^4.0.0",
-    "@netfeez/common-node": "^3.1.1",
+    "@netfeez/common-node": "^3.6.0",
     "@netfeez/vterm": "^1.1.0"
   }
 }

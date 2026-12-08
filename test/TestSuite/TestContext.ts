@@ -1,4 +1,10 @@
-import { Logger } from "../../../build/Vortez.js";
+/**
+ * @author NetFeez <netfeez.dev@gmail.com>
+ * @description Exposes assertions, logging and async helpers to a running test case.
+ * @license Apache-2.0
+ */
+
+import { Logger } from "../../dist/Vortez.js";
 
 import Assertion from "./Assertion.js";
 import Utils from "./Utils.js";
