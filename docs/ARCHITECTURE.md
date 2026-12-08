@@ -134,11 +134,11 @@ Design notes:
 ```mermaid
 flowchart LR
     A[npm run build] --> B[scripts/build.sh]
-    B --> C[tsc build to build/]
+    B --> C[tsc -p tsconfig.build.json -> dist/]
     D[npm test] --> E[scripts/test.sh]
-    E --> F[tsc source]
-    F --> G[tsc tests]
-    G --> H[node build-tests/test.js]
+    E --> F[scripts/build-test.sh]
+    F --> G[tsc build + tsc tests -> dist-test/]
+    G --> H[node dist-test/test.js]
 ```
 
 ## Operational Checklist For Production

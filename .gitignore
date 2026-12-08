@@ -1,12 +1,19 @@
-# Build setting
+# [Exclude]: Build folder
+**/dist/
+**/dist-*/
+
+# [Exclude]: Dependencies
 **/node_modules/
-**/build/
-**/build-*/
+
+# [Exclude]: Hidden (files/folders), logging and environment files
 **/.**
+**/*.tsbuildinfo
 **/*.log
 **/*.env
-**/*.tsbuildinfo
-!.gitignore
 
-# Work space setting to Project IDX
+# [Include]: VSCode settings folder
 !.vscode/
+
+# [Include]: GitHub settings folder and .gitignore
+!.github/
+!.gitignore
