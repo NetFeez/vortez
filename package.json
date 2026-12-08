@@ -47,7 +47,7 @@
   },
   "dependencies": {
     "@netfeez/common": "^4.0.0",
-    "@netfeez/common-node": "^3.1.1",
+    "@netfeez/common-node": "^3.6.0",
     "@netfeez/vterm": "^1.1.0"
   }
 }

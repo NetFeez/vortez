@@ -44,12 +44,17 @@ flowchart TD
     J -->|Error| L[Error middleware or default handler]
     K --> M[send/sendJson/sendFile/sendFolder/sendTemplate]
     L --> N[ServerError or 500 response]
+    M --> O[Gate finally: request.body.cleanup]
+    N --> O
 ```
 
 ### Key behavior
 
 - Route parameters are extracted before action execution.
 - Middleware is snapshot-based at rule registration time.
+- `request.body` is a `RequestBody` (lazy). It can be configured by middleware/handler before consumption (`max/mime/storage/multipart`) and then consumed via `json/text/form/parse/get/tmp/save/process`.
+- Body acquisition supports memory, disk, or auto spill-to-disk; multipart files are streamed to temp files.
+- Gate performs `request.body.cleanup()` in a `finally` block, so owned temp files are removed even on errors.
 - If no route matches, Vortez returns a 404 error page.
 - File and folder responses include path-safety checks for traversal protection.
 
@@ -104,6 +109,25 @@ This gives stable defaults while preserving explicit overrides.
 - `sendFile` supports byte-range requests for media and binary responses.
 - `sendFolder` resolves paths inside a secured base directory.
 - `sendTemplate` uses Vortez template compilation with variable and block expansion.
+
+## Request Body Subsystem
+
+`RequestBody` is the body-handling core exposed by `Request`:
+
+- **Config (pre-consume):** `max()`, `mime()`, `storage('memory'|'disk'|'auto')`, `multipart({ maxFiles, maxFileSize, maxFieldSize, maxFields })`.
+- **Consumption APIs:** `get()/buffer()/bytes()`, `text()`, `json()`, `form()`, `parse()`, `process(handler)` where the handler receives `(stream, context)`.
+- **Persistence APIs:** `tmp()` (owned temp file) and `save(path)` (no overwrite by default).
+- **State/cleanup:** `state` (`source/storage/consumed/parsed/modified/size`) and `cleanup()`.
+
+Design notes:
+- Consumption is one-shot at stream level; results/representations are reused when materialized.
+- Application-owned files created by `save()` are never removed by `cleanup()`; `tmp()` after `save()` materializes a separate owned copy and preserves the saved file.
+- `cleanup()` stops and awaits in-flight acquisition, parsing and temp materialization before removing owned files, then invalidates cached parse results that pointed at those files.
+- Multipart file ownership is centralized in `RequestBody`; the parser removes its own partial files on failure.
+- Configuration validation uses `RangeError`/`TypeError`; runtime body failures use `BodyError.*`.
+- `multipart/form-data` is parsed in streaming mode: fields are collected in memory, file parts are piped to temp files. Fields and files are grouped by name; repeated entries are preserved as arrays.
+- Errors are typed as `BodyError.*` (`TooLarge`, `MimeType`, `Consumed`, `State`, `Parse`, `Multipart`, `Storage`, `Aborted`).
+- Legacy compatibility: `await request.body` resolves to `parse()`; `BodyParser` is now an HTTP-agnostic buffer parser (`parseBuffer()`), and multipart bodies are handled by `RequestBody`.
 
 ## Build And Test Pipeline
 
