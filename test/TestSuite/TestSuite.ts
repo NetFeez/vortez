@@ -1,4 +1,10 @@
-import { Logger } from "../../../build/Vortez.js";
+/**
+ * @author NetFeez <netfeez.dev@gmail.com>
+ * @description Defines the named test suite that groups and executes test cases.
+ * @license Apache-2.0
+ */
+
+import { Logger } from "../../dist/Vortez.js";
 
 import TestContext from "./TestContext.js";
 import _Utils from "./Utils.js";

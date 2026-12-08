@@ -1,3 +1,9 @@
+/**
+ * @author NetFeez <netfeez.dev@gmail.com>
+ * @description Provides formatting, event waiting and timing utilities for the test harness.
+ * @license Apache-2.0
+ */
+
 export class Utils {
     /**
      * Splits the given text into multiple lines based on the specified maximum length.
